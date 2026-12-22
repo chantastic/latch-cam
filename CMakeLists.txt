@@ -1,0 +1,48 @@
+cmake_minimum_required(VERSION 3.21)
+project(latch-cam VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+find_package(Qt6 REQUIRED COMPONENTS Core DBus Sql Network Test)
+find_package(Qt6 COMPONENTS Gui Quick QuickControls2)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GST REQUIRED IMPORTED_TARGET gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0 gstreamer-audio-1.0)
+
+add_compile_options(-Wall -Wextra)
+add_compile_definitions(LATCH_VERSION="${PROJECT_VERSION}")
+
+file(GLOB CORE_SOURCES CONFIGURE_DEPENDS core/*.cpp core/*.h)
+add_library(latchcore STATIC ${CORE_SOURCES} core/core.qrc)
+target_include_directories(latchcore PUBLIC core)
+target_link_libraries(latchcore PUBLIC Qt6::Core Qt6::DBus Qt6::Sql Qt6::Network PkgConfig::GST)
+
+file(GLOB CLI_SOURCES CONFIGURE_DEPENDS cli/*.cpp cli/*.h)
+add_executable(latch ${CLI_SOURCES})
+target_link_libraries(latch PRIVATE latchcore)
+
+if(Qt6Quick_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/app/resources.qrc")
+  file(GLOB APP_SOURCES CONFIGURE_DEPENDS app/*.cpp app/*.h)
+  add_executable(latch-cam ${APP_SOURCES} app/resources.qrc)
+  target_link_libraries(latch-cam PRIVATE latchcore Qt6::Gui Qt6::Quick Qt6::QuickControls2)
+  install(TARGETS latch-cam RUNTIME DESTINATION bin)
+  install(FILES share/latch-cam.desktop DESTINATION share/applications)
+  install(FILES share/latch-cam.svg DESTINATION share/icons/hicolor/scalable/apps)
+endif()
+
+enable_testing()
+file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*_tests.cpp)
+foreach(test_source ${TEST_SOURCES})
+  get_filename_component(test_name ${test_source} NAME_WE)
+  add_executable(${test_name} ${test_source})
+  target_link_libraries(${test_name} PRIVATE latchcore Qt6::Test)
+  add_test(NAME ${test_name} COMMAND ${test_name})
+  set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endforeach()
+
+install(TARGETS latch RUNTIME DESTINATION bin)

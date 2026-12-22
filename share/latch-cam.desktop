@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Latch Cam
+Comment=Record every screen, camera and mic at once, each to its own file
+Exec=latch-cam
+Icon=latch-cam
+Terminal=false
+Categories=AudioVideo;Recorder;
+StartupWMClass=latch-cam
+Keywords=record;screen;camera;microphone;video;take;

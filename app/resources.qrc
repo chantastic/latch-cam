@@ -1,0 +1,7 @@
+<RCC>
+  <qresource prefix="/">
+    <file>Main.qml</file>
+    <file>SourceRow.qml</file>
+    <file alias="latch-cam.svg">../share/latch-cam.svg</file>
+  </qresource>
+</RCC>

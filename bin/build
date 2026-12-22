@@ -1,0 +1,6 @@
+#!/bin/sh
+# Builds the app, the `latch` command and the tests into build/.
+set -e
+cd "$(dirname "$0")/.."
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build build -j"$(nproc)"
